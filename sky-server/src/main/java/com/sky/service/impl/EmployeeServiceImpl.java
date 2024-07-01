@@ -102,6 +102,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         PageHelper.startPage(employeePageQueryDTO.getPage(),employeePageQueryDTO.getPageSize());
         //正常调用mapper,但是返回值必须是Page
         Page<Employee> page = employeeMapper.pageQuery(employeePageQueryDTO);
+        //将所有empploy中的密码字段全部隐藏
+        for (Employee employee : page) {
+            employee.setPassword("******");
+        }
         //需要拿到两个参数,封装为PageResult
         long total = page.getTotal();
         List<Employee> result = page.getResult();
@@ -120,6 +124,33 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .status(status)
                 .id(id)
                 .build();
+        employeeMapper.update(employee);
+    }
+
+    /**
+     * 根据id查询员工
+     * @param id
+     * @return
+     */
+    @Override
+    public Employee getById(Long id) {
+        Employee employee = employeeMapper.getById(id);
+        //为了安全性，将密码进行隐藏
+        employee.setPassword("*******");
+        return employee;
+    }
+
+    /**
+     * 修改员工信息
+     * @param employeeDTO
+     */
+    @Override
+    public void update(EmployeeDTO employeeDTO) {
+        Employee employee = new Employee();
+        BeanUtils.copyProperties(employeeDTO,employee);
+        //设置修改时间和修改人
+        employee.setUpdateTime(LocalDateTime.now());
+        employee.setUpdateUser(BaseContext.getCurrentId());
         employeeMapper.update(employee);
     }
 
