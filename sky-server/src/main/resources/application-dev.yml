@@ -11,3 +11,8 @@ sky:
     access-key-id: ***REMOVED***
     access-key-secret: ***REMOVED***
     bucket-name: jiuzhou-sky-takeout
+  redis:
+    host: localhost
+    port: 6379
+    password: ***REMOVED***
+    database: 10
