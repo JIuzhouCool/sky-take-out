@@ -11,12 +11,18 @@
     <update id="update" parameterType="com.sky.entity.Setmeal">
         update setmeal
         <set>
-            <if test="name!=null">name = #{name},</if>
-            <if test="categoryId!=null">category_id = #{categoryId},</if>
-            <if test="description!=null">description = #{description},</if>
-            <if test="image!=null">image = #{image},</if>
-            <if test="price!=null">price = #{price},</if>
-            <if test="status!=null">status = #{status},</if>
+            <if test="name!=null">name =
+            #{name},</if>
+            <if test="categoryId!=null">category_id =
+            #{categoryId},</if>
+            <if test="description!=null">description =
+            #{description},</if>
+            <if test="image!=null">image =
+            #{image},</if>
+            <if test="price!=null">price =
+            #{price},</if>
+            <if test="status!=null">status =
+            #{status},</if>
         </set>
         where id = #{id}
     </update>
@@ -31,15 +37,34 @@
         s.category_id = c.id
         <where>
             <if test="name != null">
-                and s.name like concat('%',#{name},'%')
+                and s.name like concat('%',
+                #{name},
+                '%'
+                )
             </if>
             <if test="status != null">
-                and s.status = #{status}
+                and s.status =
+                #{status}
             </if>
             <if test="categoryId != null">
-                and s.category_id = #{categoryId}
+                and s.category_id =
+                #{categoryId}
             </if>
         </where>
         order by s.create_time desc
+    </select>
+    <select id="list" resultType="com.sky.entity.Setmeal">
+        select * from setmeal
+        <where>
+            <if test="name!=null">
+                and name like concat('%',#{name},'%')
+            </if>
+            <if test="categoryId!=null">
+                and category_id = #{categoryId}
+            </if>
+            <if test="status !=null">
+                and status = #{status}
+            </if>
+        </where>
     </select>
 </mapper>
