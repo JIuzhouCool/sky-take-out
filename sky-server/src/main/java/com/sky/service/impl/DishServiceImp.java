@@ -177,4 +177,19 @@ public class DishServiceImp implements DishService {
         }
         return dishVOList;
     }
+
+    /**
+     * 菜品起售停售
+     * @param status
+     * @param id
+     */
+    @Override
+    public void startOrStop(Integer status, Long id) {
+        Dish dish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        //调用service层
+        dishMapper.update(dish);
+    }
 }
