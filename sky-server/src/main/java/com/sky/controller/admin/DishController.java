@@ -119,7 +119,7 @@ public class DishController {
      */
     @PostMapping("/status/{status}")
     @ApiOperation("菜品起售停售")
-    public Result<String> startOrStop(Integer status,Long id){
+    public Result<String> startOrStop(@PathVariable Integer status,Long id){
         dishService.startOrStop(status,id);
         //清理所有菜品的缓存数据
         cleanCache("dish_*");
