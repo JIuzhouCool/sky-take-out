@@ -38,7 +38,6 @@ public class SetMealController {
         setMealService.saveWithDish(setmealDTO);
         return Result.success();
     }
-
     /**
      * 批量删除套餐，起售中的套餐不能被删除
      * @param ids

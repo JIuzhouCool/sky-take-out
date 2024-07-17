@@ -44,14 +44,12 @@ public interface DishMapper {
      */
     @Select("select * from dish where id = #{id}")
     Dish getByID(Long id);
-
     /**
      * 根据id删除菜品
      * @param id
      */
     @Delete("delete from dish where id = #{id}")
     void deleteById(Long id);
-
     /**
      * 根据菜品id集合批量删除菜品
      * @param ids
@@ -60,7 +58,6 @@ public interface DishMapper {
 
     @AutoFill(OperationType.UPDATE)
     void update(Dish dish);
-
     /**
      * 根据套餐id查询菜品
      * @param setMealId
@@ -68,7 +65,6 @@ public interface DishMapper {
      */
     @Select("select a.* from dish a left join setmeal_dish b on a.id = b.dish_id where b.setmeal_id = #{setmealId}")
     List<Dish> getBySetmealId(Long setMealId);
-
     /**
      * 根据分类id查询菜品
      * @param dish
