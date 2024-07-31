@@ -23,7 +23,7 @@ public interface AddressBookService {
      * @param id
      * @return
      */
-    AddressBook getById(Integer id);
+    AddressBook getById(Long id);
 
     /**
      * 修改地址

@@ -29,7 +29,7 @@ public interface AddressBookMapper {
      * @return
      */
     @Select("select * from address_book where id = #{id}")
-    AddressBook getById(Integer id);
+    AddressBook getById(Long id);
 
     /**
      * 修改地址

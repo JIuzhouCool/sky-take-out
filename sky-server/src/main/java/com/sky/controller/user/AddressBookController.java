@@ -52,7 +52,7 @@ public class AddressBookController {
      */
     @GetMapping("/{id}")
     @ApiOperation("根据主键id查询地址")
-    public Result<AddressBook> getById(@PathVariable Integer id){
+    public Result<AddressBook> getById(@PathVariable Long id){
         AddressBook addressBook = addressBookService.getById(id);
         return Result.success(addressBook);
     }

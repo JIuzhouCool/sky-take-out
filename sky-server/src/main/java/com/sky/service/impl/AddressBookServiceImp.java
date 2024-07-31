@@ -41,7 +41,7 @@ public class AddressBookServiceImp implements AddressBookService {
      * @return
      */
     @Override
-    public AddressBook getById(Integer id) {
+    public AddressBook getById(Long id) {
         AddressBook addressBook = addressBookMapper.getById(id);
         return addressBook;
     }
