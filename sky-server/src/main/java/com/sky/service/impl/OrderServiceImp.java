@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
@@ -14,6 +15,7 @@ import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.websocket.WebSocketServer;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class OrderServiceImp implements OrderService {
@@ -38,6 +42,8 @@ public class OrderServiceImp implements OrderService {
     private AddressBookMapper addressBookMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     /**
      * 用户下单接口
@@ -141,7 +147,13 @@ public class OrderServiceImp implements OrderService {
 //                .build();
 
         orderMapper.update(orders);
-
+        //通过websocket向客户端浏览器推送消息 type orderId content
+        Map map = new HashMap();
+        map.put("type",1);
+        map.put("orderId",orders.getId());
+        map.put("content","订单号："+orders.getNumber());
+        String json = JSON.toJSONString(map);
+        webSocketServer.sendToAllClient(json);
         return vo;
     }
 
@@ -150,6 +162,7 @@ public class OrderServiceImp implements OrderService {
      *
      * @param outTradeNo
      */
+    //因为跳过了微信支付和回调，所以将来单提醒的信息放在了支付成功里面
     public void paySuccess(String outTradeNo) {
 
         // 根据订单号查询订单
@@ -164,5 +177,16 @@ public class OrderServiceImp implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+
+        //通过websocket向客户端浏览器发送消息
+        //首先封装信息
+//        HashMap<Object, Object> map = new HashMap<>();
+//        map.put("type",1);
+//        map.put("orderId",ordersDB.getId());
+//        map.put("content","订单号:"+outTradeNo);
+//        //封装为JSON数据
+//        String json = JSON.toJSONString(map);
+//        webSocketServer.sendToAllClient(json);
+        //因为之前跳过了微信支付，没有回调函数，所以将微信来单提醒的信息放在了支付成功里面
     }
 }
