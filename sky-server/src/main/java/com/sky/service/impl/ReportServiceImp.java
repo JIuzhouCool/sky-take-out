@@ -5,12 +5,20 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.service.WorkspaceService;
 import com.sky.vo.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -27,6 +35,8 @@ public class ReportServiceImp implements ReportService {
     private OrderMapper orderMapper;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private WorkspaceService workspaceService;
 
     /**
      * 获取营业额数据
@@ -171,6 +181,7 @@ public class ReportServiceImp implements ReportService {
 
     /**
      * 获取销量前10
+     *
      * @param begin
      * @param end
      * @return
@@ -180,7 +191,7 @@ public class ReportServiceImp implements ReportService {
         //构造时间
         LocalDateTime beginTime = LocalDateTime.of(begin, LocalTime.MIN);
         LocalDateTime endTime = LocalDateTime.of(end, LocalTime.MAX);
-        List<GoodsSalesDTO> salesTop10List = orderMapper.getSalesTop10(beginTime,endTime);
+        List<GoodsSalesDTO> salesTop10List = orderMapper.getSalesTop10(beginTime, endTime);
         //获取list中DTO的属性封装成list,使用stream流
         List<String> nameList = salesTop10List.stream().map(GoodsSalesDTO::getName).collect(Collectors.toList());
         List<Integer> numList = salesTop10List.stream().map(GoodsSalesDTO::getNumber).collect(Collectors.toList());
@@ -193,5 +204,61 @@ public class ReportServiceImp implements ReportService {
                         .numberList(numString)
                         .build();
         return salesTop10ReportVO;
+    }
+
+    /**
+     * 导出运营报表数据
+     *
+     * @param response
+     */
+    @Override
+    public void exportBusinessData(HttpServletResponse response) {
+        //1.首先从数据库中获取到运营数据
+        //获取到日期
+        LocalDate beginDate = LocalDate.now().minusDays(30);
+        LocalDateTime beginDateTime = LocalDateTime.of(beginDate, LocalTime.MIN);
+        LocalDate endDate = LocalDate.now().minusDays(1);
+        LocalDateTime endDateTime = LocalDateTime.of(endDate, LocalTime.MAX);
+        BusinessDataVO businessDataVO = workspaceService.getBusinessData(beginDateTime, endDateTime);
+        //2.通过POI将数据写入到Excel中
+        //获取模板的输入流
+        InputStream in = this.getClass().getClassLoader().getResourceAsStream("template/运营数据报表模板.xlsx");
+        //基于模板文件创建一个新的Excel文件
+        try {
+            XSSFWorkbook excel = new XSSFWorkbook(in);
+            XSSFSheet sheet1 = excel.getSheet("sheet1");
+            //填充数据--时间
+            sheet1.getRow(1).getCell(1).setCellValue("时间:" + beginDate + "至" + endDate);
+            //填充数据--第四行
+            sheet1.getRow(3).getCell(2).setCellValue(businessDataVO.getTurnover());
+            sheet1.getRow(3).getCell(4).setCellValue(businessDataVO.getOrderCompletionRate());
+            sheet1.getRow(3).getCell(6).setCellValue(businessDataVO.getNewUsers());
+            sheet1.getRow(4).getCell(2).setCellValue(businessDataVO.getValidOrderCount());
+            sheet1.getRow(4).getCell(4).setCellValue(businessDataVO.getUnitPrice());
+
+            //填充明细数据
+            for (int i = 0; i < 30; i++) {
+                LocalDate date = beginDate.plusDays(i);
+                LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+                LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+                BusinessDataVO businessData_day = workspaceService.getBusinessData(beginTime, endTime);
+                XSSFRow row = sheet1.getRow(7+i);
+                row.getCell(1).setCellValue(String.valueOf(date));
+                row.getCell(2).setCellValue(businessData_day.getTurnover());
+                row.getCell(3).setCellValue(businessData_day.getValidOrderCount());
+                row.getCell(4).setCellValue(businessData_day.getOrderCompletionRate());
+                row.getCell(5).setCellValue(businessData_day.getUnitPrice());
+                row.getCell(6).setCellValue(businessData_day.getNewUsers());
+            }
+            //3.使用response将Excel报表下载到浏览器中
+            //获取输出流
+            ServletOutputStream outputStream = response.getOutputStream();
+            excel.write(outputStream);
+            //关闭资源
+            outputStream.close();
+            excel.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

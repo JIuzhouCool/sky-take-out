@@ -10,7 +10,6 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Configuration
 @Slf4j
 public class RedisConfiguration {
-
     @Bean
     public RedisTemplate redisTemplate(RedisConnectionFactory connectionFactory){
         log.info("开始创建Redis模板对象");
