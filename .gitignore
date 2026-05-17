@@ -1,7 +1,20 @@
-#git忽略文件
+# Git ignore
 **/target/
-.idea
+.idea/
 *.iml
 *.class
 *Test.java
 **/test/
+
+# local-only config & secrets (do NOT commit)
+**/application-*.local.yml
+**/.env
+**/.env.*
+
+# logs / runtime artifacts
+**/logs/
+**/*.log
+
+# OS
+.DS_Store
+Thumbs.db

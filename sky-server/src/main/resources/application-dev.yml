@@ -1,28 +1,36 @@
-sky:
+﻿sky:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     host: localhost
     port: 3306
     database: sky_take_out
     username: root
-    password: ***REMOVED***
+    # 本地开发请在 `application-dev.local.yml` 或环境变量中配置真实值（不要提交到仓库）
+    password: ${SKY_DATASOURCE_PASSWORD:}
   alioss:
     endpoint: oss-cn-beijing.aliyuncs.com
-    access-key-id: ***REMOVED***
-    access-key-secret: ***REMOVED***
-    bucket-name: jiuzhou-sky-takeout
+    access-key-id: ${SKY_ALIOSS_ACCESS_KEY_ID:}
+    access-key-secret: ${SKY_ALIOSS_ACCESS_KEY_SECRET:}
+    bucket-name: ${SKY_ALIOSS_BUCKET_NAME:}
   redis:
     host: localhost
     port: 6379
-    password: ***REMOVED***
+    password: ${SKY_REDIS_PASSWORD:}
     database: 10
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: 100
+
   wechat:
-    appid: ***REMOVED***
-    secret: ***REMOVED***
-    mchid:
-    mchSerialNo:
-    privateKeyFilePath:
-    apiV3Key:
-    weChatPayCertFilePath:
-    notifyUrl:
-    refundNotifyUrl:
+    appid: ${SKY_WECHAT_APPID:}
+    secret: ${SKY_WECHAT_SECRET:}
+    mchid: ${SKY_WECHAT_MCHID:}
+    mchSerialNo: ${SKY_WECHAT_MCH_SERIAL_NO:}
+    privateKeyFilePath: ${SKY_WECHAT_PRIVATE_KEY_FILE_PATH:}
+    apiV3Key: ${SKY_WECHAT_API_V3_KEY:}
+    weChatPayCertFilePath: ${SKY_WECHAT_PAY_CERT_FILE_PATH:}
+    notifyUrl: ${SKY_WECHAT_NOTIFY_URL:}
+    refundNotifyUrl: ${SKY_WECHAT_REFUND_NOTIFY_URL:}
